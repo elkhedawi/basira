@@ -31,12 +31,10 @@ jobs:
         id: d1
         run: |
           set -e
+          npx wrangler d1 create basira > /tmp/create.log 2>&1 || echo "create returned non-zero (may already exist)"
           npx wrangler d1 list --json > /tmp/dbs.json
-          ID=$(node -e "const l=require('/tmp/dbs.json');const d=(l.result||l).find(x=>x.name==='basira');console.log(d?d.uuid:'')")
-          if [ -z "$ID" ]; then
-            npx wrangler d1 create basira --json > /tmp/new.json
-            ID=$(node -e "console.log(require('/tmp/new.json').uuid)")
-          fi
+          ID=$(node -e "const l=require('/tmp/dbs.json');const arr=Array.isArray(l)?l:(l.result||[]);const d=arr.find(x=>x.name==='basira');console.log(d?(d.uuid||d.id||''):'')")
+          if [ -z "$ID" ]; then echo "could not resolve D1 database id"; cat /tmp/create.log; exit 1; fi
           echo "database_id=$ID" >> "$GITHUB_OUTPUT"
           sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
           grep database_id wrangler.toml
