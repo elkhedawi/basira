@@ -23,9 +23,9 @@ export async function aiKeySource(): Promise<"env" | "database" | "none"> {
 }
 
 export async function aiConfig(): Promise<AiConfig> {
-  const provider = await setting("ai_provider") || process.env.AI_PROVIDER || "openai";
+  const provider = process.env.AI_PROVIDER || (await setting("ai_provider")) || "openai";
   const base = process.env.AI_BASE_URL || "https://api.openai.com/v1";
-  const model = process.env.AI_MODEL || await setting("ai_model") || "gpt-4o-mini";
+  const model = process.env.AI_MODEL || (await setting("ai_model")) || "gpt-4o-mini";
   return { configured: Boolean(aiKey()), base, model, provider };
 }
 

@@ -14,3 +14,6 @@ database_id = "local-dev-placeholder"
 
 [vars]
 BASIRA_DEMO = "off"
+AI_PROVIDER = "gemini"
+AI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+AI_MODEL = "gemini-2.5-flash"
