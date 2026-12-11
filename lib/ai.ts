@@ -55,9 +55,13 @@ export async function chatComplete(
   history: { role: "user" | "assistant"; content: string }[],
   cfg: AiConfig
 ) {
+  const key = await aiKey();
+  const headers: Record<string, string> = { "Content-Type": "application/json", Authorization: `Bearer ${key}` };
+  // Gemini (Google) also accepts its key in x-goog-api-key; newer "AQ." keys need it.
+  if (cfg.base.includes("generativelanguage.googleapis.com")) headers["x-goog-api-key"] = key;
   const res = await fetch(`${cfg.base}/chat/completions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiKey()}` },
+    headers,
     body: JSON.stringify({
       model: cfg.model,
       temperature: 0.4,
