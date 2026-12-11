@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, message: { id, role: "assistant", content: answer } });
   } catch (err) {
     return NextResponse.json(
-      { error: "provider_error", message: "تعذّر الوصول لمزود الذكاء الاصطناعي. تحقّق من المفتاح والموديل والشبكة.", detail: String((err as any)?.message || err).slice(0, 400) },
+      { error: "provider_error", message: "تعذّر الوصول لمزود الذكاء الاصطناعي. تحقّق من المفتاح والموديل والشبكة." },
       { status: 502 }
     );
   }
