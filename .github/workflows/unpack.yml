@@ -1,0 +1,28 @@
+name: unpack
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: unzip source
+        run: |
+          set -e
+          shopt -s nullglob
+          z=$(ls *.zip | head -n 1)
+          if [ -z "$z" ]; then echo "no zip found"; exit 0; fi
+          unzip -qo "$z" -d /tmp/src
+          rm -f "$z"
+          rm -rf /tmp/src/.github
+          cp -a /tmp/src/. .
+          git config user.name "basira-bot"
+          git config user.email "basira-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "unpack project source" || echo "nothing to commit"
+          git push
