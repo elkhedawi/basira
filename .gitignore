@@ -1,0 +1,10 @@
+node_modules
+.next
+data/*.db
+data/*.db-*
+.env.local
+/downloads
+screenshots
+.wrangler
+scripts/dbg*.mjs
+.dev.vars

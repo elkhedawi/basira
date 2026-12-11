@@ -1,0 +1,25 @@
+import puppeteer from "puppeteer-core";
+const BASE="http://127.0.0.1:3000", OUT="/downloads/basira-shots";
+const b=await puppeteer.launch({executablePath:"/usr/bin/google-chrome",headless:"new",args:["--no-sandbox","--disable-dev-shm-usage","--hide-scrollbars"]});
+const p=await b.newPage(); await p.setViewport({width:1440,height:1000});
+const out=[];
+async function go(u,w=600){ await p.goto(BASE+u,{waitUntil:"networkidle2",timeout:45000}); await new Promise(r=>setTimeout(r,w)); }
+await go("/login");
+await p.type('input[name="email"]',process.env.SEED_EMAIL); await p.type('input[name="password"]',process.env.SEED_PASSWORD);
+await Promise.all([p.waitForNavigation({waitUntil:"networkidle2"}).catch(()=>{}),p.click('button[type="submit"]')]);
+out.push("login->"+p.url());
+await go("/assistant");
+const consent = await p.evaluate(()=>document.body.innerText.includes("إفصاح وموافقة"));
+out.push("consent-card:"+consent);
+await p.screenshot({path:`${OUT}/prod-consent.png`,fullPage:true});
+await go("/community");
+await p.type('input[name="title"]',"سؤال تجربة المراجعة: أبدأ إيه الأول؟");
+await p.type('textarea[name="body"]',"عندي وقت فراغ ساعتين يوميًا ومحتار أبدأ بالقراءة ولا بمشروع صغير. إيه الأنسب؟");
+await Promise.all([p.waitForNavigation({waitUntil:"networkidle2"}).catch(()=>{}), p.evaluate(()=>{const f=document.querySelector('textarea[name="body"]')?.closest("form"); if(f) f.requestSubmit();})]);
+await new Promise(r=>setTimeout(r,1200));
+const txt = await p.evaluate(()=>document.body.innerText);
+out.push("pending-msg:"+txt.includes("طابور المراجعة"));
+out.push("pending-badge:"+txt.includes("قيد المراجعة"));
+await p.screenshot({path:`${OUT}/prod-moderation.png`,fullPage:true});
+console.log(out.join("\n"));
+await b.close();
