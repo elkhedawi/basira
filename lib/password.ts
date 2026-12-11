@@ -6,7 +6,8 @@ import { hashPasswordWeb, verifyPasswordWeb } from "./password-webcrypto";
  * التنسيق الحالي: pbkdf2$<iterations>$<salt-hex>$<hash-hex>  (متاح على Node وWorkers عبر WebCrypto)
  * ونقبل قراءة التنسيق القديم scrypt$<salt>$<key> للحسابات الموجودة.
  */
-const ITERATIONS = 120_000;
+// Cloudflare Workers caps WebCrypto PBKDF2 at 100_000 iterations.
+const ITERATIONS = 100_000;
 const KEYLEN = 32;
 
 export function hashPasswordSync(pw: string): string {
