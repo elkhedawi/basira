@@ -128,7 +128,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
                 ))}
               </select>
             </div>
-            <button type="submit" className="btn btn-primary w-full" disabled={DEMO_READ_ONLY}>إنشاء المحادثات مغلق في نسخة العرض</button>
+            <button type="submit" className="btn btn-primary w-full" disabled={DEMO_READ_ONLY}>{DEMO_READ_ONLY ? "إنشاء المحادثات مغلق في نسخة العرض" : "إنشاء محادثة"}</button>
           </form>
           <div className="muted mt-4 border-t pt-4 text-[12px] leading-relaxed" style={{ borderColor: "var(--border)" }}>
             ضوابط ثابتة: لا اختلاق مصادر، لا فتوى مستقلة، لا تشخيص طبي أو نفسي، وتمييز صريح بين الحقيقة والرأي والاستنتاج.
