@@ -5,7 +5,8 @@ export type AiConfig = { configured: boolean; base: string; model: string; provi
 
 /** المفتاح: من متغير البيئة أولًا، وإلا من المخزن المشفَّر في قاعدة البيانات (يُضاف من لوحة الإدارة). */
 export async function aiKey(): Promise<string> {
-  if (process.env.AI_API_KEY) return process.env.AI_API_KEY;
+  const envKey = (process.env.AI_API_KEY || "").trim();
+  if (envKey) return envKey;
   try {
     return getSecret("ai_api_key") || "";
   } catch {
@@ -14,7 +15,7 @@ export async function aiKey(): Promise<string> {
 }
 
 export async function aiKeySource(): Promise<"env" | "database" | "none"> {
-  if (process.env.AI_API_KEY) return "env";
+  if ((process.env.AI_API_KEY || "").trim()) return "env";
   try {
     return getSecret("ai_api_key") ? "database" : "none";
   } catch {
